@@ -43,6 +43,15 @@ features = ["tera"]
 version = "0.2.0"
 features = ["diesel_sqlite_pool"]
 
+# direct dependency only to name the crypto provider explicitly
+# (hyper-rustls >= 0.27.11 requires it for the non-deprecated builder API);
+# default-features = false is essential: rustls' defaults pull in aws-lc-rs,
+# which needs a C/C++ toolchain + CMake, whereas ring is much lighter to build
+[dependencies.rustls]
+version = "0.23"
+default-features = false
+features = ["ring"]
+
 [profile.release]
 opt-level = 'z'  # Optimize for size.
 lto = true

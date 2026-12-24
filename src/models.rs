@@ -496,17 +496,13 @@ impl PrivateBin {
                                 json::from_slice::<ObservatoryScan>(body_bytes.chunk())
                             {
                                 if api_response.error.is_none()
-                                    && api_response.grade.is_some()
                                     && api_response
                                         .status_code
                                         .unwrap_or(StatusCode::EXPECTATION_FAILED.as_u16())
                                         == StatusCode::OK.as_u16()
+                                    && let Some(grade) = api_response.grade
                                 {
-                                    return ScanNew::new(
-                                        "mozilla_observatory",
-                                        api_response.grade.unwrap(),
-                                        0,
-                                    );
+                                    return ScanNew::new("mozilla_observatory", grade, 0);
                                 }
                                 // initiate a rescan, if the error indicates a timeout
                                 // see: https://github.com/mdn/mdn-http-observatory/blob/main/src/api/errors.js

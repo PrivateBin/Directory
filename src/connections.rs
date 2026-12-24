@@ -7,7 +7,8 @@ use hyper_rustls::{HttpsConnector, HttpsConnectorBuilder};
 use hyper_util::client::legacy::Client;
 use hyper_util::client::legacy::connect::HttpConnector;
 use hyper_util::rt::TokioExecutor;
-use std::sync::OnceLock;
+use rustls::crypto::ring;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 use tokio::time::timeout;
 use url::{Position, Url};
@@ -114,7 +115,8 @@ pub async fn request_post(url: &str) -> Result<Response<Incoming>, String> {
 #[must_use]
 pub fn init_connection() -> Client<HttpsConnector<HttpConnector>, Full<Bytes>> {
     let https_connector = HttpsConnectorBuilder::new()
-        .with_webpki_roots()
+        .with_provider_and_webpki_roots(Arc::new(ring::default_provider()))
+        .unwrap()
         .https_or_http()
         .enable_http1()
         .enable_http2()
