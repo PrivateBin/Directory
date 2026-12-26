@@ -114,6 +114,12 @@ pub async fn request_post(url: &str) -> Result<Response<Incoming>, String> {
 
 #[must_use]
 pub fn init_connection() -> Client<HttpsConnector<HttpConnector>, Full<Bytes>> {
+    // rustls >= 0.23.48 deprecates the ring provider's default_provider(),
+    // because ring does not support post-quantum key exchange; migrating to
+    // the aws-lc-rs provider would require a C/C++ toolchain and CMake at
+    // build time, which this project deliberately avoids (see the rustls
+    // dependency in Cargo.toml), so the deprecation is accepted here.
+    #[allow(deprecated)]
     let https_connector = HttpsConnectorBuilder::new()
         .with_provider_and_webpki_roots(Arc::new(ring::default_provider()))
         .unwrap()
